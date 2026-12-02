@@ -370,3 +370,12 @@ def test_cli_invalid_density_exits_one(tmp_path):
     )
     assert result.returncode == 1
     assert "density" in result.stderr
+
+
+def test_non_string_identifiers_publish_as_null():
+    revised = revised_package()
+    revised["project"]["project_id"] = 123
+    result = diff_revisions.run_diff(base_package(), revised)
+    assert result["outcome"] == "blocked"
+    assert result["revised"]["project_id"] is None
+    jsonschema.validate(json.loads(json.dumps(result)), SCHEMA)

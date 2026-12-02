@@ -307,6 +307,11 @@ def diff_packages(base, revised, density=STEEL_DENSITY):
     return {"summary": summary, "items": entries}
 
 
+def _identifier(value):
+    """Identifiers publish as strings or null, even from invalid packages."""
+    return value if isinstance(value, str) else None
+
+
 def _revision_block(package, validation):
     project = package.get("project") if isinstance(package, dict) else None
     if not isinstance(project, dict):
@@ -315,8 +320,8 @@ def _revision_block(package, validation):
     if not isinstance(revision, dict):
         revision = {}
     return {
-        "project_id": project.get("project_id"),
-        "revision_id": revision.get("revision_id"),
+        "project_id": _identifier(project.get("project_id")),
+        "revision_id": _identifier(revision.get("revision_id")),
         "estimate_input_hash": validation.input_hash,
     }
 
