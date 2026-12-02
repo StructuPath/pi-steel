@@ -103,6 +103,29 @@ warning is cleared only while its relevant input hash still matches. Recording
 acceptance of a blocker does not waive that blocker. Re-run the estimate
 pipeline with the newly written package and inspect the new QA report.
 
+## Revision diff
+
+When a drawing revision lands, diff the two canonical packages instead of
+comparing them by eye:
+
+```bash
+python3 scripts/diff-revisions.py \
+  --base revA/package.json \
+  --revised revB/package.json \
+  --out published/
+```
+
+The run publishes `revision-diff.json` (schema `revision-diff` 1.0.0) and a
+`report.txt` listing items added, removed, and changed with the exact fields
+that differ, plus a weight rollup computed only from data the packages carry
+(members by `quantity x length_ft x unit_weight_plf`, plates by net area x
+thickness x density; items without a weight basis are counted, not weighed).
+Matching is identity-first — `item_id` is stable across revisions for
+explicit source IDs — and revision-scoped legacy identities pair only through
+a unique `(intent, mark, designation, grade)` key, always surfaced as a
+warning. Packages from different projects block the diff; the tool never
+guesses at renumbered parts (they report as added plus removed).
+
 ## Dependency recovery
 
 If a command reports exit `4` or names a missing capability, run the package

@@ -4,6 +4,24 @@ All notable changes to `@structupath/pi-steel` are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-02
+
+### Added
+
+- Estimate revision diff (`steel-estimate/scripts/diff-revisions.py`): a
+  deterministic comparison of two canonical estimate packages of the same
+  project that publishes `revision-diff.json` (schema `revision-diff`
+  1.0.0) and a report of items added, removed, and changed — field by
+  field, with geometry compared by content hash and net-area delta — plus
+  a weight rollup computed only from data the packages carry; items
+  without a weight basis are counted, not weighed, and the summary says
+  so. Matching is identity-first via the contract's revision-stable
+  `item_id`; revision-scoped legacy identities pair only through a unique
+  `(intent, mark, designation, grade)` key and always surface a warning,
+  while renumbered explicit source IDs report as added plus removed
+  rather than being guessed at. Validation blockers in either package,
+  or mismatched project IDs, block the run with full diagnostics.
+
 ## [0.6.1] - 2026-11-27
 
 ### Added
