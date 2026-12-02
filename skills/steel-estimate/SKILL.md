@@ -122,8 +122,8 @@ that differ, plus a weight rollup computed only from data the packages carry
 thickness x density; items without a weight basis are counted, not weighed).
 Matching is identity-first — `item_id` is stable across revisions for
 explicit source IDs — and revision-scoped legacy identities pair only through
-a unique `(intent, mark, designation, grade)` key, always surfaced as a
-warning. Packages from different projects block the diff; the tool never
+a unique `(intent, mark, designation or geometry shape, grade)` key, always
+surfaced as a warning. Packages from different projects block the diff; the tool never
 guesses at renumbered parts (they report as added plus removed).
 
 ## Dependency recovery

@@ -88,6 +88,7 @@
       "type": "object",
       "required": ["code", "severity", "path", "message"],
       "properties": {
+        "finding_id": { "type": "string", "minLength": 1 },
         "code": { "type": "string", "minLength": 1 },
         "severity": { "enum": ["blocker", "warning"] },
         "path": { "type": "string", "minLength": 1 },

@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import jsonschema
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "skills" / "_shared"))
@@ -307,3 +308,65 @@ def test_unweighable_items_are_counted_not_weighed():
     # The purchased-stock item carries no weight basis in the example.
     assert summary["base"]["unweighed_items"] == 1
     assert summary["weight_basis"] == "derivable_items_only"
+
+
+def test_blocked_artifact_with_validator_findings_is_schema_valid():
+    revised = revised_package()
+    revised["schema_version"] = "0.0.1"
+    result = diff_revisions.run_diff(base_package(), revised)
+    assert result["outcome"] == "blocked"
+    # Validator blockers carry finding_id; the artifact schema must admit it.
+    assert "finding_id" in result["findings"][0]
+    jsonschema.validate(json.loads(json.dumps(result)), SCHEMA)
+
+
+def test_null_project_blocks_instead_of_crashing():
+    revised = revised_package()
+    revised["project"] = None
+    result = diff_revisions.run_diff(base_package(), revised)
+    assert result["outcome"] == "blocked"
+    assert result["revised"]["project_id"] is None
+    assert result["revised"]["revision_id"] is None
+    jsonschema.validate(json.loads(json.dumps(result)), SCHEMA)
+
+
+def test_equal_numerics_with_different_json_spelling_are_unchanged():
+    revised = revised_package()
+    _item(revised, "B1")["length_ft"] = 12.0  # base spells it 12
+    result = diff_revisions.run_diff(base_package(), revised)
+    assert result["summary"]["changed"] == 0
+    # Real numeric changes still register.
+    _item(revised, "B1")["length_ft"] = 14
+    result = diff_revisions.run_diff(base_package(), revised)
+    assert result["summary"]["changed"] == 1
+
+
+def test_invalid_density_is_refused():
+    for density in (-1, 0, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="density"):
+            diff_revisions.run_diff(
+                base_package(), revised_package(), density=density
+            )
+
+
+def test_cli_invalid_density_exits_one(tmp_path):
+    base_path = tmp_path / "base.json"
+    base_path.write_text(json.dumps(base_package()), encoding="utf-8")
+    result = subprocess.run(
+        [
+            sys.executable,
+            SCRIPT,
+            "--base",
+            base_path,
+            "--revised",
+            base_path,
+            "--out",
+            tmp_path / "published",
+            "--density-lb-in3",
+            "-1",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert "density" in result.stderr

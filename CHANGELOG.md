@@ -17,7 +17,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   without a weight basis are counted, not weighed, and the summary says
   so. Matching is identity-first via the contract's revision-stable
   `item_id`; revision-scoped legacy identities pair only through a unique
-  `(intent, mark, designation, grade)` key and always surface a warning,
+  `(intent, mark, designation or geometry shape, grade)` key and always
+  surface a warning,
   while renumbered explicit source IDs report as added plus removed
   rather than being guessed at. Validation blockers in either package,
   or mismatched project IDs, block the run with full diagnostics.

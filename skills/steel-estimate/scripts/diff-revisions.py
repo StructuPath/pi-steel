@@ -84,8 +84,21 @@ def _projection(item):
     }
 
 
+def _normalized(value):
+    """Unify JSON-equal numerics so 12 and 12.0 never read as a change."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, list):
+        return [_normalized(entry) for entry in value]
+    if isinstance(value, dict):
+        return {key: _normalized(entry) for key, entry in value.items()}
+    return value
+
+
 def _canonical(value):
-    return canonical_json_bytes(value)
+    return canonical_json_bytes(_normalized(value))
 
 
 def _is_legacy_matchable(item):
@@ -295,8 +308,12 @@ def diff_packages(base, revised, density=STEEL_DENSITY):
 
 
 def _revision_block(package, validation):
-    project = package.get("project", {}) if isinstance(package, dict) else {}
-    revision = project.get("revision", {}) if isinstance(project, dict) else {}
+    project = package.get("project") if isinstance(package, dict) else None
+    if not isinstance(project, dict):
+        project = {}
+    revision = project.get("revision")
+    if not isinstance(revision, dict):
+        revision = {}
     return {
         "project_id": project.get("project_id"),
         "revision_id": revision.get("revision_id"),
@@ -350,6 +367,8 @@ def render_report(result):
 
 def run_diff(base_package, revised_package, density=STEEL_DENSITY):
     """Validate both sides, gate, and build the full result document."""
+    if not _finite_number(density) or density <= 0:
+        raise ValueError("density_lb_in3 must be a finite, positive number")
     base_validation = validate_estimate_package(base_package)
     revised_validation = validate_estimate_package(revised_package)
     findings = []
