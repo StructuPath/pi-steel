@@ -85,11 +85,15 @@ def _projection(item):
 
 
 def _normalized(value):
-    """Unify JSON-equal numerics so 12 and 12.0 never read as a change."""
+    """Unify JSON-equal numerics so 12 and 12.0 never read as a change.
+
+    Integral floats become ints (never the reverse), so integer values keep
+    exact equality beyond float precision.
+    """
     if isinstance(value, bool):
         return value
-    if isinstance(value, (int, float)):
-        return float(value)
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
     if isinstance(value, list):
         return [_normalized(entry) for entry in value]
     if isinstance(value, dict):

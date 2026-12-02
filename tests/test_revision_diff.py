@@ -379,3 +379,18 @@ def test_non_string_identifiers_publish_as_null():
     assert result["outcome"] == "blocked"
     assert result["revised"]["project_id"] is None
     jsonschema.validate(json.loads(json.dumps(result)), SCHEMA)
+
+
+def test_large_integer_quantities_keep_exact_precision():
+    # 2**53 and 2**53 + 1 collapse to the same float; integer identity must
+    # survive normalization so a real change still registers.
+    base = base_package()
+    revised = revised_package()
+    _item(base, "B1")["quantity"] = 9007199254740992
+    _item(revised, "B1")["quantity"] = 9007199254740993
+    result = diff_revisions.run_diff(base, revised)
+    assert result["summary"]["changed"] == 1
+    changed = [
+        entry for entry in result["items"] if entry["classification"] == "changed"
+    ]
+    assert changed[0]["changed_fields"] == ["quantity"]
