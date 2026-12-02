@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structupath.ai/schemas/pi-steel/revision-diff-1.0.0.json",
+  "title": "pi-steel canonical revision diff",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "algorithm_version",
+    "density_lb_in3",
+    "base",
+    "revised",
+    "outcome",
+    "findings",
+    "warnings",
+    "summary",
+    "items"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "algorithm_version": { "type": "string", "minLength": 1 },
+    "density_lb_in3": { "type": "number", "exclusiveMinimum": 0 },
+    "base": { "$ref": "#/$defs/revisionRef" },
+    "revised": { "$ref": "#/$defs/revisionRef" },
+    "outcome": { "enum": ["ready", "blocked"] },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "summary": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": [
+            "added",
+            "removed",
+            "changed",
+            "unchanged",
+            "legacy_matches",
+            "base",
+            "revised",
+            "weight_delta_lb",
+            "weight_basis"
+          ],
+          "properties": {
+            "added": { "type": "integer", "minimum": 0 },
+            "removed": { "type": "integer", "minimum": 0 },
+            "changed": { "type": "integer", "minimum": 0 },
+            "unchanged": { "type": "integer", "minimum": 0 },
+            "legacy_matches": { "type": "integer", "minimum": 0 },
+            "base": { "$ref": "#/$defs/sideSummary" },
+            "revised": { "$ref": "#/$defs/sideSummary" },
+            "weight_delta_lb": { "type": "number" },
+            "weight_basis": {
+              "enum": ["all_items", "derivable_items_only"]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diffEntry" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "revisionRef": {
+      "type": "object",
+      "required": ["project_id", "revision_id", "estimate_input_hash"],
+      "properties": {
+        "project_id": { "type": ["string", "null"] },
+        "revision_id": { "type": ["string", "null"] },
+        "estimate_input_hash": { "$ref": "#/$defs/hash" }
+      },
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "required": ["code", "severity", "path", "message"],
+      "properties": {
+        "finding_id": { "type": "string", "minLength": 1 },
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["blocker", "warning"] },
+        "path": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "relevant_hash": { "$ref": "#/$defs/hash" }
+      },
+      "additionalProperties": false
+    },
+    "sideSummary": {
+      "type": "object",
+      "required": [
+        "items",
+        "pieces",
+        "weighed_items",
+        "unweighed_items",
+        "weight_lb"
+      ],
+      "properties": {
+        "items": { "type": "integer", "minimum": 0 },
+        "pieces": { "type": "number", "minimum": 0 },
+        "weighed_items": { "type": "integer", "minimum": 0 },
+        "unweighed_items": { "type": "integer", "minimum": 0 },
+        "weight_lb": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "diffEntry": {
+      "type": "object",
+      "required": ["classification", "label", "intent"],
+      "properties": {
+        "classification": {
+          "enum": ["added", "removed", "changed", "unchanged"]
+        },
+        "label": { "type": "string", "minLength": 1 },
+        "intent": { "type": ["string", "null"] },
+        "match_basis": { "enum": ["item_id", "mark_designation"] },
+        "item_id_base": { "type": ["string", "null"] },
+        "item_id_revised": { "type": ["string", "null"] },
+        "quantity_base": {},
+        "quantity_revised": {},
+        "weight_lb_base": { "type": ["number", "null"] },
+        "weight_lb_revised": { "type": ["number", "null"] },
+        "changed_fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "field_changes": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
